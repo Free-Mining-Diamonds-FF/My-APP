@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Red Ball 3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 800px;
+            max-height: 600px;
+            background: #4169E1;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 70%, #228B22 100%);
+            display: block;
+        }
+
+        /* Экран загрузки */
+        .loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            z-index: 1000;
+        }
+
+        .game-logo {
+            width: 120px;
+            height: 120px;
+            background: #FF4500;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 40px;
+            animation: bounce 1.5s infinite;
+            border: 5px solid #FFD700;
+            box-shadow: 0 0 30px rgba(255, 69, 0, 0.6);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-20px) scale(1.1); }
+            60% { transform: translateY(-10px) scale(1.05); }
+        }
+
+        .loading-text {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 100px;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD700, #FF4500, #FFD700);
+            border-radius: 10px;
+            width: 0%;
+            animation: loading-animation 6s linear forwards;
+        }
+
+        @keyframes loading-animation {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        .developer-text {
+            position: absolute;
+            bottom: 40px;
+            font-size: 1.2em;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-weight: bold;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 10px #FFD700; }
+            100% { text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 20px #FFD700, 0 0 30px #FFD700; }
+        }
+
+        .ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .ui-element {
+            pointer-events: all;
+        }
+
+        .menu-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            z-index: 100;
+        }
+
+        .game-title {
+            font-size: 3em;
+            color: #FF4500;
+            text-shadow: 3px 3px 0px #000;
+            margin-bottom: 30px;
+            animation: bounce 2s infinite;
+        }
+
+        .menu-btn {
+            background: linear-gradient(45deg, #FF6B6B, #FF4500);
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            min-width: 200px;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.95);
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.8);
+            border: 3px solid #333;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .control-btn:active {
+            background: rgba(255, 255, 255, 1);
+            transform: scale(0.9);
+        }
+
+        .hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .pause-btn {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid white;
+            border-radius: 10px;
+            color: white;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .skin-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        .skin-item {
+            width: 60px;
+            height: 60px;
+            border: 3px solid transparent;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .skin-item.selected {
+            border-color: #FFD700;
+            box-shadow: 0 0 20px #FFD700;
+        }
+
+        .skin-item.locked {
+            filter: grayscale(100%) brightness(0.3);
+            cursor: not-allowed;
+        }
+
+        /* Анимация появления меню после загрузки */
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <!-- Экран загрузки -->
+        <div class="loading-screen" id="loadingScreen">
+           <div class="game-logo"><img src="Aliboss.jpg" alt="Game Logo"></div>
+          
+            <div class="loading-text">Loading...</div>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+            <div class="developer-text">Hey I'm Hikmat. I'm Gay !</div>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- UI Overlay -->
+        <div class="ui-overlay">
+            <!-- HUD -->
+            <div class="hud hidden" id="gameHud">
+                <div>Уровень: <span id="levelDisplay">1</span></div>
+                <div>Очки: <span id="scoreDisplay">0</span></div>
+                <div class="pause-btn ui-element" onclick="pauseGame()">⏸️</div>
+            </div>
+            
+            <!-- Touch Controls -->
+            <div class="controls hidden" id="touchControls">
+                <div class="control-btn ui-element" id="leftBtn">◀</div>
+                <div class="control-btn ui-element" id="jumpBtn">⬆</div>
+                <div class="control-btn ui-element" id="rightBtn">▶</div>
+            </div>
+        </div>
+
+        <!-- Main Menu -->
+        
+        <div class="menu-screen hidden" id="mainMenu">
+            <h1 class="game-title">Aliboss Ball</h1>
+            <div class="game-logo"><img src="Idbos2.jpg" alt="Game Logo"></div>
+            <button class="menu-btn ui-element" onclick="startGame()">ИГРАТЬ БАБИБОС</button>
+            <button class="menu-btn ui-element" onclick="showSkins()">СКИНЫ БАБИБОС</button>
+            <button class="menu-btn ui-element" onclick="showLevels()">УРОВНИ БАБИБОС</button>
+        </div>
+
+        <!-- Skins Menu -->
+        <div class="menu-screen hidden" id="skinsMenu">
+            <h2 style="margin-bottom: 20px;">ВЫБЕРИ СКИН БАБИБОС</h2>
+            <div class="skin-selector" id="skinSelector"></div>
+            <button class="menu-btn ui-element" onclick="showMainMenu()">НАЗАД</button>
+        </div>
+
+        <!-- Level Select -->
+        <div class="menu-screen hidden" id="levelMenu">
+            <h2 style="margin-bottom: 20px;">ВЫБЕРИ УРОВЕНЬ БАБИБОС</h2>
+            <div id="levelSelector" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin: 20px 0;"></div>
+            <button class="menu-btn ui-element" onclick="showMainMenu()">НАЗАД</button>
+        </div>
+
+        <!-- Pause Menu -->
+        <div class="menu-screen hidden" id="pauseMenu">
+            <h2 style="margin-bottom: 30px;">ПАУЗА</h2>
+            <button class="menu-btn ui-element" onclick="resumeGame()">ПРОДОЛЖИТЬ БАБИБОС</button>
+            <button class="menu-btn ui-element" onclick="restartLevel()">ЗАНОВО</button>
+            <button class="menu-btn ui-element" onclick="showMainMenu()">ГЛАВНОЕ МЕНЮ</button>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div class="menu-screen hidden" id="gameOverScreen">
+            <h2 style="margin-bottom: 20px; color: #FF4500;">ИГРА ОКОНЧЕНА</h2>
+            <p style="font-size: 1.2em; margin-bottom: 30px;">Очки: <span id="finalScore">0</span></p>
+            <button class="menu-btn ui-element" onclick="restartLevel()">ПОПРОБОВАТЬ СНОВА</button>
+            <button class="menu-btn ui-element" onclick="showMainMenu()">ГЛАВНОЕ МЕНЮ</button>
+        </div>
+
+        <!-- Level Complete Screen -->
+        <div class="menu-screen hidden" id="levelCompleteScreen">
+            <h2 style="margin-bottom: 20px; color: #32CD32;">УРОВЕНЬ ПРОЙДЕН!</h2>
+            <p style="font-size: 1.2em; margin-bottom: 30px;">Очки: <span id="levelScore">0</span></p>
+            <button class="menu-btn ui-element" onclick="nextLevel()">СЛЕДУЮЩИЙ УРОВЕНЬ</button>
+            <button class="menu-btn ui-element" onclick="showMainMenu()">ГЛАВНОЕ МЕНЮ</button>
+        </div>
+    </div>
+
+    <script>
+        // Система загрузки
+        let gameLoaded = false;
+
+        // Показываем главное меню после загрузки
+        function showMainMenuAfterLoading() {
+            document.getElementById('loadingScreen').style.display = 'none';
+            document.getElementById('mainMenu').classList.remove('hidden');
+            document.getElementById('mainMenu').classList.add('fade-in');
+            gameLoaded = true;
+        }
+
+        // Запускаем загрузку при старте
+        document.addEventListener('DOMContentLoaded', () => {
+            // Загрузка в течение 6 секунд
+            setTimeout(showMainMenuAfterLoading, 6000);
+            
+            // Инициализируем игру в фоне
+            init();
+            
+            // Инициализация аудио при первом касании
+            document.addEventListener('touchstart', () => {
+                if (!audioContext) {
+                    initAudio();
+                }
+            }, { once: true });
+            
+            document.addEventListener('click', () => {
+                if (!audioContext) {
+                    initAudio();
+                }
+            }, { once: true });
+        });
+
+        // Base64 изображения мячей (упрощенные SVG в base64)
+        const ballSprites = {
+            default: `data:image/svg+xml;base64,${btoa(`
+                <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" fill="#FF4500" stroke="#CC3300" stroke-width="2"/>
+                    <circle cx="15" cy="15" r="5" fill="#FF6B6B" opacity="0.7"/>
+                </svg>
+            `)}`,
+            blue: `data:image/svg+xml;base64,${btoa(`
+                <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" fill="#4169E1" stroke="#0000CD" stroke-width="2"/>
+                    <circle cx="15" cy="15" r="5" fill="#6495ED" opacity="0.7"/>
+                </svg>
+            `)}`,
+            golden: `data:image/svg+xml;base64,${btoa(`
+                <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" fill="#FFD700" stroke="#FFA500" stroke-width="2"/>
+                    <circle cx="15" cy="15" r="5" fill="#FFFF99" opacity="0.7"/>
+                </svg>
+            `)}`,
+            fire: `data:image/svg+xml;base64,${btoa(`
+                <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" fill="#FF0000" stroke="#8B0000" stroke-width="2"/>
+                    <circle cx="15" cy="15" r="5" fill="#FF4500" opacity="0.7"/>
+                    <circle cx="25" cy="25" r="3" fill="#FFFF00" opacity="0.8"/>
+                </svg>
+            `)}`,
+            ice: `data:image/svg+xml;base64,${btoa(`
+                <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" fill="#87CEEB" stroke="#4682B4" stroke-width="2"/>
+                    <circle cx="15" cy="15" r="5" fill="#E0F6FF" opacity="0.9"/>
+                    <circle cx="25" cy="25" r="3" fill="#FFFFFF" opacity="0.8"/>
+                </svg>
+            `)}`
+        };
+
+        // Система скинов
+        const skins = {
+            default: { name: 'Красный', unlocked: true, sprite: 'default' },
+            blue: { name: 'Синий', unlocked: false, sprite: 'blue' },
+            golden: { name: 'Золотой', unlocked: false, sprite: 'golden' },
+            fire: { name: 'Огненный', unlocked: false, sprite: 'fire' },
+            ice: { name: 'Ледяной', unlocked: false, sprite: 'ice' }
+        };
+
+        // Игровые переменные
+        let canvas, ctx;
+        let gameState = 'menu';
+        let currentLevel = 1;
+        let score = 0;
+        let gameData = {};
+
+        // Игровые объекты
+        let player = {
+            x: 100,
+            y: 300,
+            width: 40,
+            height: 40,
+            vx: 0,
+            vy: 0,
+            onGround: false,
+            skin: 'default',
+            rotation: 0
+        };
+
+        let camera = { x: 0, y: 0 };
+        let keys = {};
+        let touchControls = { left: false, right: false, jump: false };
+
+        // Физические константы - УПРОЩЕННЫЕ
+        const GRAVITY = 0.4; // Уменьшена гравитация
+        const JUMP_FORCE = -14; // Увеличена сила прыжка
+        const MOVE_SPEED = 6; // Увеличена скорость движения
+        const FRICTION = 0.85;
+
+        // Уровни
+        const levels = [
+            // Уровень 1
+            {
+                platforms: [
+                    { x: 0, y: 500, width: 800, height: 100 },
+                    { x: 200, y: 400, width: 100, height: 20 },
+                    { x: 400, y: 300, width: 100, height: 20 }
+                ],
+                enemies: [],
+                goal: { x: 700, y: 420, width: 40, height: 80 },
+                stars: [
+                    { x: 250, y: 360, collected: false },
+                    { x: 450, y: 260, collected: false }
+                ]
+            },
+            // Уровень 2
+            {
+                platforms: [
+                    { x: 0, y: 500, width: 200, height: 100 },
+                    { x: 300, y: 500, width: 500, height: 100 },
+                    { x: 150, y: 400, width: 100, height: 20 },
+                    { x: 400, y: 350, width: 100, height: 20 },
+                    { x: 600, y: 300, width: 100, height: 20 }
+                ],
+                enemies: [],
+                goal: { x: 650, y: 220, width: 40, height: 80 },
+                stars: [
+                    { x: 200, y: 360, collected: false },
+                    { x: 450, y: 310, collected: false },
+                    { x: 650, y: 260, collected: false }
+                ]
+            },
+            // Уровень 3
+            {
+                platforms: [
+                    { x: 0, y: 500, width: 150, height: 100 },
+                    { x: 250, y: 500, width: 150, height: 100 },
+                    { x: 500, y: 500, width: 300, height: 100 },
+                    { x: 150, y: 350, width: 80, height: 20 },
+                    { x: 350, y: 300, width: 80, height: 20 },
+                    { x: 550, y: 250, width: 80, height: 20 }
+                ],
+                enemies: [],
+                goal: { x: 580, y: 170, width: 40, height: 80 },
+                stars: [
+                    { x: 180, y: 310, collected: false },
+                    { x: 380, y: 260, collected: false },
+                    { x: 580, y: 210, collected: false }
+                ]
+            }
+        ];
+
+        // Добавляем уровни с врагами (4-10) - УПРОЩЕННЫЕ
+        for (let i = 4; i <= 10; i++) {
+            const levelDiff = i - 3; // 1-7 для уровней 4-10
+            levels.push({
+                platforms: [
+                    { x: 0, y: 500, width: 300, height: 100 },
+                    { x: 400, y: 500, width: 400, height: 100 },
+                    { x: 150, y: 400, width: 120, height: 20 },
+                    { x: 350, y: 350, width: 120, height: 20 },
+                    { x: 550, y: 300, width: 120, height: 20 },
+                    { x: 200, y: 250, width: 100, height: 20 } // Дополнительная платформа
+                ],
+                enemies: levelDiff <= 3 ? [
+                    // Уровни 4-6: только один враг
+                    { x: 420, y: 470, width: 25, height: 25, vx: 0.8, type: 'patrol', minX: 400, maxX: 600 }
+                ] : levelDiff <= 5 ? [
+                    // Уровни 7-8: два врага, но медленнее
+                    { x: 420, y: 470, width: 25, height: 25, vx: 0.6, type: 'patrol', minX: 400, maxX: 600 },
+                    { x: 370, y: 320, width: 25, height: 25, vx: -0.6, type: 'patrol', minX: 350, maxX: 470 }
+                ] : [
+                    // Уровни 9-10: три врага, но очень медленные
+                    { x: 420, y: 470, width: 25, height: 25, vx: 0.5, type: 'patrol', minX: 400, maxX: 600 },
+                    { x: 370, y: 320, width: 25, height: 25, vx: -0.5, type: 'patrol', minX: 350, maxX: 470 },
+                    { x: 570, y: 270, width: 25, height: 25, vx: 0.4, type: 'patrol', minX: 550, maxX: 670 }
+                ],
+                goal: { x: 230, y: 170, width: 40, height: 80 }, // Цель проще достичь
+                stars: [
+                    { x: 180, y: 360, collected: false },
+                    { x: 380, y: 310, collected: false },
+                    { x: 580, y: 260, collected: false }
+                ]
+            });
+        }
+
+        // Инициализация
+        function init() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            
+            resizeCanvas();
+            loadGameData();
+            setupEventListeners();
+            initSkinSelector();
+            initLevelSelector();
+            
+            // Предзагрузка изображений
+            preloadSprites();
+        }
+
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+
+        function preloadSprites() {
+            Object.keys(ballSprites).forEach(key => {
+                const img = new Image();
+                img.src = ballSprites[key];
+                ballSprites[key + '_img'] = img;
+            });
+        }
+
+        function setupEventListeners() {
+            // Touch controls
+            const leftBtn = document.getElementById('leftBtn');
+            const rightBtn = document.getElementById('rightBtn');
+            const jumpBtn = document.getElementById('jumpBtn');
+
+            // Touch events
+            leftBtn.addEventListener('touchstart', () => { touchControls.left = true; }, { passive: true });
+            leftBtn.addEventListener('touchend', () => { touchControls.left = false; }, { passive: true });
+            
+            rightBtn.addEventListener('touchstart', () => { touchControls.right = true; }, { passive: true });
+            rightBtn.addEventListener('touchend', () => { touchControls.right = false; }, { passive: true });
+            
+            jumpBtn.addEventListener('touchstart', () => { touchControls.jump = true; }, { passive: true });
+            jumpBtn.addEventListener('touchend', () => { touchControls.jump = false; }, { passive: true });
+
+            // Mouse events for desktop testing
+            leftBtn.addEventListener('mousedown', () => { touchControls.left = true; });
+            leftBtn.addEventListener('mouseup', () => { touchControls.left = false; });
+            
+            rightBtn.addEventListener('mousedown', () => { touchControls.right = true; });
+            rightBtn.addEventListener('mouseup', () => { touchControls.right = false; });
+            
+            jumpBtn.addEventListener('mousedown', () => { touchControls.jump = true; });
+            jumpBtn.addEventListener('mouseup', () => { touchControls.jump = false; });
+
+            // Keyboard for testing
+            document.addEventListener('keydown', (e) => {
+                keys[e.key] = true;
+                e.preventDefault();
+            });
+            
+            document.addEventListener('keyup', (e) => {
+                keys[e.key] = false;
+                e.preventDefault();
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        // Меню функции
+        function showMainMenu() {
+            // Проверяем, завершена ли загрузка
+            if (!gameLoaded) return;
+            
+            gameState = 'menu';
+            document.getElementById('mainMenu').classList.remove('hidden');
+            document.getElementById('skinsMenu').classList.add('hidden');
+            document.getElementById('levelMenu').classList.add('hidden');
+            document.getElementById('pauseMenu').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('levelCompleteScreen').classList.add('hidden');
+            document.getElementById('gameHud').classList.add('hidden');
+            document.getElementById('touchControls').classList.add('hidden');
+        }
+
+        function showSkins() {
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('skinsMenu').classList.remove('hidden');
+            updateSkinSelector();
+        }
+
+        function showLevels() {
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('levelMenu').classList.remove('hidden');
+            updateLevelSelector();
+        }
+
+        function startGame() {
+            gameState = 'playing';
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('gameHud').classList.remove('hidden');
+            document.getElementById('touchControls').classList.remove('hidden');
+            
+            initLevel(currentLevel);
+            gameLoop();
+        }
+
+        function pauseGame() {
+            if (gameState === 'playing') {
+                gameState = 'paused';
+                document.getElementById('pauseMenu').classList.remove('hidden');
+            }
+        }
+
+        function resumeGame() {
+            gameState = 'playing';
+            document.getElementById('pauseMenu').classList.add('hidden');
+        }
+
+        function restartLevel() {
+            gameState = 'playing';
+            document.getElementById('pauseMenu').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            initLevel(currentLevel);
+        }
+
+        function nextLevel() {
+            console.log('Next level clicked, current:', currentLevel); // Отладка
+            
+            document.getElementById('levelCompleteScreen').classList.add('hidden');
+            
+            if (currentLevel < levels.length) {
+                currentLevel++;
+                console.log('Moving to level:', currentLevel); // Отладка
+                
+                // Сброс игрового состояния
+                gameState = 'playing';
+                
+                // Показываем UI обратно
+                document.getElementById('gameHud').classList.remove('hidden');
+                document.getElementById('touchControls').classList.remove('hidden');
+                
+                // Инициализируем новый уровень
+                initLevel(currentLevel);
+                
+                console.log('New level initialized:', currentLevel); // Отладка
+            } else {
+                // Все уровни пройдены
+                alert('Поздравляем! Вы прошли все уровни!');
+                showMainMenu();
+            }
+        }
+
+        // Система сохранений
+        function loadGameData() {
+            try {
+                const saved = localStorage.getItem('redBall3Save');
+                if (saved) {
+                    gameData = JSON.parse(saved);
+                    // Разблокируем скины по прогрессу
+                    if (gameData.maxLevel >= 3) skins.blue.unlocked = true;
+                    if (gameData.maxLevel >= 5) skins.golden.unlocked = true;
+                    if (gameData.maxLevel >= 7) skins.fire.unlocked = true;
+                    if (gameData.maxLevel >= 10) skins.ice.unlocked = true;
+                    
+                    player.skin = gameData.selectedSkin || 'default';
+                } else {
+                    gameData = { maxLevel: 1, selectedSkin: 'default', highScore: 0 };
+                }
+            } catch (e) {
+                gameData = { maxLevel: 1, selectedSkin: 'default', highScore: 0 };
+            }
+        }
+
+        function saveGameData() {
+            try {
+                gameData.maxLevel = Math.max(gameData.maxLevel, currentLevel);
+                gameData.selectedSkin = player.skin;
+                gameData.highScore = Math.max(gameData.highScore, score);
+                localStorage.setItem('redBall3Save', JSON.stringify(gameData));
+            } catch (e) {
+                console.log('Could not save game data');
+            }
+        }
+
+        // Скины
+        function initSkinSelector() {
+            const selector = document.getElementById('skinSelector');
+            Object.keys(skins).forEach(key => {
+                const skinDiv = document.createElement('div');
+                skinDiv.className = 'skin-item';
+                if (!skins[key].unlocked) skinDiv.classList.add('locked');
+                if (player.skin === key) skinDiv.classList.add('selected');
+                
+                skinDiv.style.backgroundImage = `url(${ballSprites[skins[key].sprite]})`;
+                skinDiv.onclick = () => selectSkin(key);
+                skinDiv.title = skins[key].name;
+                
+                selector.appendChild(skinDiv);
+            });
+        }
+
+        function updateSkinSelector() {
+            const items = document.querySelectorAll('.skin-item');
+            items.forEach((item, index) => {
+                const key = Object.keys(skins)[index];
+                item.classList.toggle('locked', !skins[key].unlocked);
+                item.classList.toggle('selected', player.skin === key);
+            });
+        }
+
+        function selectSkin(skinKey) {
+            if (skins[skinKey].unlocked) {
+                player.skin = skinKey;
+                updateSkinSelector();
+                saveGameData();
+            }
+        }
+
+        // Выбор уровней
+        function initLevelSelector() {
+            const selector = document.getElementById('levelSelector');
+            for (let i = 1; i <= levels.length; i++) {
+                const levelBtn = document.createElement('button');
+                levelBtn.className = 'menu-btn';
+                levelBtn.textContent = i;
+                levelBtn.style.minWidth = '60px';
+                levelBtn.onclick = () => selectLevel(i);
+                
+                if (i > gameData.maxLevel) {
+                    levelBtn.disabled = true;
+                    levelBtn.style.opacity = '0.3';
+                }
+                
+                selector.appendChild(levelBtn);
+            }
+        }
+
+        function updateLevelSelector() {
+            const buttons = document.querySelectorAll('#levelSelector button');
+            buttons.forEach((btn, index) => {
+                const level = index + 1;
+                btn.disabled = level > gameData.maxLevel;
+                btn.style.opacity = level > gameData.maxLevel ? '0.3' : '1';
+            });
+        }
+
+        function selectLevel(level) {
+            currentLevel = level;
+            startGame();
+        }
+
+        // Игровая логика
+        function initLevel(levelNum) {
+            console.log('Initializing level:', levelNum); // Отладка
+            
+            if (levelNum > levels.length) {
+                console.error('Level does not exist:', levelNum);
+                return;
+            }
+            
+            const level = levels[levelNum - 1];
+            
+            // Сброс позиции игрока
+            player.x = 100;
+            player.y = 300;
+            player.vx = 0;
+            player.vy = 0;
+            player.onGround = false;
+            player.rotation = 0;
+            
+            // Сброс звезд
+            level.stars.forEach(star => star.collected = false);
+            
+            // Сброс врагов (если нужно восстановить удаленных)
+            // Пересоздаем врагов из изначального шаблона
+            if (levelNum >= 4) {
+                const levelDiff = levelNum - 3;
+                level.enemies = levelDiff <= 3 ? [
+                    { x: 420, y: 470, width: 25, height: 25, vx: 0.8, type: 'patrol', minX: 400, maxX: 600 }
+                ] : levelDiff <= 5 ? [
+                    { x: 420, y: 470, width: 25, height: 25, vx: 0.6, type: 'patrol', minX: 400, maxX: 600 },
+                    { x: 370, y: 320, width: 25, height: 25, vx: -0.6, type: 'patrol', minX: 350, maxX: 470 }
+                ] : [
+                    { x: 420, y: 470, width: 25, height: 25, vx: 0.5, type: 'patrol', minX: 400, maxX: 600 },
+                    { x: 370, y: 320, width: 25, height: 25, vx: -0.5, type: 'patrol', minX: 350, maxX: 470 },
+                    { x: 570, y: 270, width: 25, height: 25, vx: 0.4, type: 'patrol', minX: 550, maxX: 670 }
+                ];
+            }
+            
+            // Обновление UI
+            document.getElementById('levelDisplay').textContent = levelNum;
+            document.getElementById('scoreDisplay').textContent = score;
+            
+            // Сброс камеры
+            camera.x = 0;
+            camera.y = 0;
+            
+            console.log('Level initialized successfully:', levelNum);
+        }
+
+        function gameLoop() {
+            if (gameState !== 'playing') return;
+            
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function update() {
+            const level = levels[currentLevel - 1];
+            
+            // Управление
+            handleInput();
+            
+            // Физика игрока
+            updatePlayer();
+            
+            // Обновление врагов
+            updateEnemies(level);
+            
+            // Проверка коллизий
+            checkCollisions(level);
+            
+            // Камера
+            updateCamera();
+            
+            // Проверка условий
+            checkWinLose(level);
+        }
+
+        function handleInput() {
+            // Движение
+            if (touchControls.left || keys['ArrowLeft'] || keys['a']) {
+                player.vx = -MOVE_SPEED;
+                player.rotation -= 0.2;
+            } else if (touchControls.right || keys['ArrowRight'] || keys['d']) {
+                player.vx = MOVE_SPEED;
+                player.rotation += 0.2;
+            } else {
+                player.vx *= FRICTION;
+            }
+            
+            // Прыжок
+            if ((touchControls.jump || keys['ArrowUp'] || keys['w'] || keys[' ']) && player.onGround) {
+                player.vy = JUMP_FORCE;
+                player.onGround = false;
+            }
+        }
+
+        function updatePlayer() {
+            // Гравитация
+            player.vy += GRAVITY;
+            
+            // Движение
+            player.x += player.vx;
+            player.y += player.vy;
+            
+            player.onGround = false;
+        }
+
+        function updateEnemies(level) {
+            level.enemies.forEach(enemy => {
+                if (enemy.type === 'patrol') {
+                    enemy.x += enemy.vx;
+                    
+                    // Улучшенная ИИ с ограниченным патрулированием
+                    if (enemy.maxX && enemy.minX) {
+                        if (enemy.vx > 0 && enemy.x >= enemy.maxX) {
+                            enemy.vx = -Math.abs(enemy.vx);
+                        }
+                        if (enemy.vx < 0 && enemy.x <= enemy.minX) {
+                            enemy.vx = Math.abs(enemy.vx);
+                        }
+                    } else {
+                        // Старая система для совместимости
+                        if (enemy.vx > 0 && enemy.x > 500) enemy.vx = -Math.abs(enemy.vx);
+                        if (enemy.vx < 0 && enemy.x < 300) enemy.vx = Math.abs(enemy.vx);
+                    }
+                }
+            });
+        }
+
+        function checkCollisions(level) {
+            // Коллизии с платформами
+            level.platforms.forEach(platform => {
+                if (isColliding(player, platform)) {
+                    // Сверху
+                    if (player.vy > 0 && player.y < platform.y) {
+                        player.y = platform.y - player.height;
+                        player.vy = 0;
+                        player.onGround = true;
+                    }
+                    // Снизу
+                    else if (player.vy < 0 && player.y > platform.y) {
+                        player.y = platform.y + platform.height;
+                        player.vy = 0;
+                    }
+                    // Слева/справа
+                    else if (player.vx > 0 && player.x < platform.x) {
+                        player.x = platform.x - player.width;
+                        player.vx = 0;
+                    }
+                    else if (player.vx < 0 && player.x > platform.x) {
+                        player.x = platform.x + platform.width;
+                        player.vx = 0;
+                    }
+                }
+            });
+            
+            // Коллизии с врагами - добавляем возможность прыгать на врагов
+            level.enemies.forEach((enemy, index) => {
+                if (isColliding(player, enemy)) {
+                    // Если игрок падает сверху на врага - уничтожить врага
+                    if (player.vy > 0 && player.y < enemy.y - 5) {
+                        level.enemies.splice(index, 1); // Удаляем врага
+                        player.vy = JUMP_FORCE * 0.5; // Подпрыгиваем
+                        score += 200; // Бонус за уничтожение врага
+                        document.getElementById('scoreDisplay').textContent = score;
+                        playSound('collect');
+                    } else {
+                        // Обычное столкновение - смерть
+                        gameOver();
+                    }
+                }
+            });
+            
+            // Коллизии со звездами
+            level.stars.forEach(star => {
+                if (!star.collected && isColliding(player, { x: star.x, y: star.y, width: 20, height: 20 })) {
+                    star.collected = true;
+                    score += 100;
+                    document.getElementById('scoreDisplay').textContent = score;
+                }
+            });
+        }
+
+        function isColliding(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+
+        function updateCamera() {
+            // Следование за игроком
+            camera.x = player.x - canvas.width / 2;
+            camera.y = player.y - canvas.height / 2;
+            
+            // Ограничения камеры
+            camera.x = Math.max(0, Math.min(camera.x, 800 - canvas.width));
+            camera.y = Math.max(-200, Math.min(camera.y, 600 - canvas.height));
+        }
+
+        function checkWinLose(level) {
+            // Проверка достижения цели
+            if (isColliding(player, level.goal) && gameState === 'playing') {
+                levelComplete();
+                return;
+            }
+            
+            // Проверка падения
+            if (player.y > 700 && gameState === 'playing') {
+                gameOver();
+                return;
+            }
+        }
+
+        function levelComplete() {
+            if (gameState !== 'playing') return; // Предотвращаем двойной вызов
+            
+            gameState = 'complete';
+            document.getElementById('gameHud').classList.add('hidden');
+            document.getElementById('touchControls').classList.add('hidden');
+            document.getElementById('levelScore').textContent = score;
+            document.getElementById('levelCompleteScreen').classList.remove('hidden');
+            
+            // Разблокировка скинов
+            if (currentLevel >= 3 && !skins.blue.unlocked) {
+                skins.blue.unlocked = true;
+            }
+            if (currentLevel >= 5 && !skins.golden.unlocked) {
+                skins.golden.unlocked = true;
+            }
+            if (currentLevel >= 7 && !skins.fire.unlocked) {
+                skins.fire.unlocked = true;
+            }
+            if (currentLevel >= 10 && !skins.ice.unlocked) {
+                skins.ice.unlocked = true;
+            }
+            
+            saveGameData();
+            console.log('Level completed:', currentLevel); // Для отладки
+        }
+
+        function gameOver() {
+            if (gameState !== 'playing') return; // Предотвращаем двойной вызов
+            
+            gameState = 'gameOver';
+            document.getElementById('gameHud').classList.add('hidden');
+            document.getElementById('touchControls').classList.add('hidden');
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+            
+            playSound('gameOver');
+        }
+
+        function render() {
+            const level = levels[currentLevel - 1];
+            
+            // Очистка канваса
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Градиент фона
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(0.7, '#98FB98');
+            gradient.addColorStop(1, '#228B22');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Сохранение контекста для камеры
+            ctx.save();
+            ctx.translate(-camera.x, -camera.y);
+            
+            // Рендер платформ
+            ctx.fillStyle = '#8B4513';
+            level.platforms.forEach(platform => {
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                
+                // Трава на верхних платформах
+                ctx.fillStyle = '#228B22';
+                ctx.fillRect(platform.x, platform.y - 5, platform.width, 5);
+                ctx.fillStyle = '#8B4513';
+            });
+            
+            // Рендер звезд
+            level.stars.forEach(star => {
+                if (!star.collected) {
+                    ctx.fillStyle = '#FFD700';
+                    ctx.strokeStyle = '#FFA500';
+                    ctx.lineWidth = 2;
+                    
+                    // Рисуем звезду
+                    drawStar(ctx, star.x + 10, star.y + 10, 5, 10, 5);
+                }
+            });
+            
+            // Рендер врагов
+            ctx.fillStyle = '#000000';
+            ctx.strokeStyle = '#333333';
+            ctx.lineWidth = 2;
+            level.enemies.forEach(enemy => {
+                ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+                ctx.strokeRect(enemy.x, enemy.y, enemy.width, enemy.height);
+                
+                // Глаза врага
+                ctx.fillStyle = '#FF0000';
+                ctx.fillRect(enemy.x + 5, enemy.y + 5, 5, 5);
+                ctx.fillRect(enemy.x + 20, enemy.y + 5, 5, 5);
+                ctx.fillStyle = '#000000';
+            });
+            
+            // Рендер цели
+            ctx.fillStyle = '#00FF00';
+            ctx.strokeStyle = '#008000';
+            ctx.lineWidth = 3;
+            ctx.fillRect(level.goal.x, level.goal.y, level.goal.width, level.goal.height);
+            ctx.strokeRect(level.goal.x, level.goal.y, level.goal.width, level.goal.height);
+            
+            // Флаг на цели
+            ctx.fillStyle = '#FFFF00';
+            ctx.fillRect(level.goal.x + 10, level.goal.y - 20, 20, 15);
+            ctx.strokeRect(level.goal.x + 10, level.goal.y - 20, 20, 15);
+            
+            // Рендер игрока
+            ctx.save();
+            ctx.translate(player.x + player.width/2, player.y + player.height/2);
+            ctx.rotate(player.rotation);
+            
+            // Используем изображение скина
+            const skinSprite = ballSprites[skins[player.skin].sprite + '_img'];
+            if (skinSprite && skinSprite.complete) {
+                ctx.drawImage(skinSprite, -player.width/2, -player.height/2, player.width, player.height);
+            } else {
+                // Fallback если изображение не загружено
+                ctx.fillStyle = '#FF4500';
+                ctx.beginPath();
+                ctx.arc(0, 0, player.width/2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            ctx.restore();
+            
+            // Восстановление контекста камеры
+            ctx.restore();
+            
+            // UI элементы (не затрагиваются камерой)
+            renderUI();
+        }
+
+        function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
+            let rot = Math.PI / 2 * 3;
+            let x = cx;
+            let y = cy;
+            const step = Math.PI / spikes;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerRadius);
+            
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius;
+                y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+
+                x = cx + Math.cos(rot) * innerRadius;
+                y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+            }
+            
+            ctx.lineTo(cx, cy - outerRadius);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        function renderUI() {
+            // Минимальные частицы для эффекта
+            if (Math.random() < 0.1) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Звуковая система (Web Audio API)
+        let audioContext;
+        const sounds = {};
+
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                createSounds();
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        function createSounds() {
+            // Создаем простые звуки программно
+            sounds.jump = createTone(220, 0.1);
+            sounds.collect = createTone(440, 0.15);
+            sounds.complete = createTone(660, 0.3);
+            sounds.gameOver = createTone(110, 0.5);
+        }
+
+        function createTone(frequency, duration) {
+            return () => {
+                if (!audioContext) return;
+                
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration);
+            };
+        }
+
+        function playSound(soundName) {
+            if (sounds[soundName]) {
+                sounds[soundName]();
+            }
+        }
+
+        // Модификация функций для добавления звуков
+        const originalHandleInput = handleInput;
+        handleInput = function() {
+            const wasOnGround = player.onGround;
+            originalHandleInput();
+            
+            // Звук прыжка
+            if (!wasOnGround && player.vy < 0) {
+                playSound('jump');
+            }
+        };
+
+        const originalCheckCollisions = checkCollisions;
+        checkCollisions = function(level) {
+            const oldScore = score;
+            originalCheckCollisions(level);
+            
+            // Звук сбора звезды
+            if (score > oldScore) {
+                playSound('collect');
+            }
+        };
+
+        const originalLevelComplete = levelComplete;
+        levelComplete = function() {
+            playSound('complete');
+            originalLevelComplete();
+        };
+
+        const originalGameOver = gameOver;
+        gameOver = function() {
+            playSound('gameOver');
+            originalGameOver();
+        };
+
+        // Предотвращение скролла на мобильных устройствах
+        document.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+        }, { passive: false });
+
+        // Обработка изменения ориентации
+        window.addEventListener('orientationchange', () => {
+            setTimeout(resizeCanvas, 100);
+        });
+
+        // Обработка потери фокуса
+        window.addEventListener('blur', () => {
+            if (gameState === 'playing') {
+                pauseGame();
+            }
+        });
+    </script>
+</body>
+</html>
