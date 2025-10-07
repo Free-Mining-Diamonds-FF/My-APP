@@ -45,7 +45,6 @@
             display: block;
         }
 
-        /* Экран загрузки */
         .loading-screen {
             position: absolute;
             top: 0;
@@ -111,7 +110,7 @@
             background: linear-gradient(90deg, #FFD700, #FF4500, #FFD700);
             border-radius: 10px;
             width: 0%;
-            animation: loading-animation 6s linear forwards;
+            animation: loading-animation 3s linear forwards;
         }
 
         @keyframes loading-animation {
@@ -275,7 +274,6 @@
             cursor: not-allowed;
         }
 
-        /* Анимация появления меню после загрузки */
         .fade-in {
             animation: fadeIn 1s ease-in;
         }
@@ -288,27 +286,24 @@
 </head>
 <body>
     <div id="gameContainer">
-        <!-- Экран загрузки -->
         <div class="loading-screen" id="loadingScreen">
-           <div class="game-logo"><img src="Aliboss.jpg" alt="Game Logo"></div>
-          
+            <div class="game-logo"><img src="Aliboss.jpg" alt="Game Logo" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;"></div>
             <div class="loading-text">Loading...</div>
             <div class="loading-bar">
                 <div class="loading-progress"></div>
-           
+            </div>
+            <div class="developer-text">БАБИБОСС 3</div>
+        </div>
 
         <canvas id="gameCanvas"></canvas>
         
-        <!-- UI Overlay -->
         <div class="ui-overlay">
-            <!-- HUD -->
             <div class="hud hidden" id="gameHud">
                 <div>Уровень: <span id="levelDisplay">1</span></div>
                 <div>Очки: <span id="scoreDisplay">0</span></div>
                 <div class="pause-btn ui-element" onclick="pauseGame()">⏸️</div>
             </div>
             
-            <!-- Touch Controls -->
             <div class="controls hidden" id="touchControls">
                 <div class="control-btn ui-element" id="leftBtn">◀</div>
                 <div class="control-btn ui-element" id="jumpBtn">⬆</div>
@@ -316,31 +311,26 @@
             </div>
         </div>
 
-        <!-- Main Menu -->
-        
         <div class="menu-screen hidden" id="mainMenu">
             <h1 class="game-title">Aliboss Ball</h1>
-            <div class="game-logo"><img src="Idbos2.jpg" alt="Game Logo"></div>
+            <div class="game-logo"><img src="Idbos2.jpg" alt="Game Logo" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;"></div>
             <button class="menu-btn ui-element" onclick="startGame()">ИГРАТЬ БАБИБОС</button>
             <button class="menu-btn ui-element" onclick="showSkins()">СКИНЫ БАБИБОС</button>
             <button class="menu-btn ui-element" onclick="showLevels()">УРОВНИ БАБИБОС</button>
         </div>
 
-        <!-- Skins Menu -->
         <div class="menu-screen hidden" id="skinsMenu">
             <h2 style="margin-bottom: 20px;">ВЫБЕРИ СКИН БАБИБОС</h2>
             <div class="skin-selector" id="skinSelector"></div>
             <button class="menu-btn ui-element" onclick="showMainMenu()">НАЗАД</button>
         </div>
 
-        <!-- Level Select -->
         <div class="menu-screen hidden" id="levelMenu">
             <h2 style="margin-bottom: 20px;">ВЫБЕРИ УРОВЕНЬ БАБИБОС</h2>
             <div id="levelSelector" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin: 20px 0;"></div>
             <button class="menu-btn ui-element" onclick="showMainMenu()">НАЗАД</button>
         </div>
 
-        <!-- Pause Menu -->
         <div class="menu-screen hidden" id="pauseMenu">
             <h2 style="margin-bottom: 30px;">ПАУЗА</h2>
             <button class="menu-btn ui-element" onclick="resumeGame()">ПРОДОЛЖИТЬ БАБИБОС</button>
@@ -348,7 +338,6 @@
             <button class="menu-btn ui-element" onclick="showMainMenu()">ГЛАВНОЕ МЕНЮ</button>
         </div>
 
-        <!-- Game Over Screen -->
         <div class="menu-screen hidden" id="gameOverScreen">
             <h2 style="margin-bottom: 20px; color: #FF4500;">ИГРА ОКОНЧЕНА</h2>
             <p style="font-size: 1.2em; margin-bottom: 30px;">Очки: <span id="finalScore">0</span></p>
@@ -356,7 +345,6 @@
             <button class="menu-btn ui-element" onclick="showMainMenu()">ГЛАВНОЕ МЕНЮ</button>
         </div>
 
-        <!-- Level Complete Screen -->
         <div class="menu-screen hidden" id="levelCompleteScreen">
             <h2 style="margin-bottom: 20px; color: #32CD32;">УРОВЕНЬ ПРОЙДЕН!</h2>
             <p style="font-size: 1.2em; margin-bottom: 30px;">Очки: <span id="levelScore">0</span></p>
@@ -366,10 +354,8 @@
     </div>
 
     <script>
-        // Система загрузки
         let gameLoaded = false;
 
-        // Показываем главное меню после загрузки
         function showMainMenuAfterLoading() {
             document.getElementById('loadingScreen').style.display = 'none';
             document.getElementById('mainMenu').classList.remove('hidden');
@@ -377,65 +363,14 @@
             gameLoaded = true;
         }
 
-        // Запускаем загрузку при старте
-        document.addEventListener('DOMContentLoaded', () => {
-            // Загрузка в течение 6 секунд
-            setTimeout(showMainMenuAfterLoading, 6000);
-            
-            // Инициализируем игру в фоне
-            init();
-            
-            // Инициализация аудио при первом касании
-            document.addEventListener('touchstart', () => {
-                if (!audioContext) {
-                    initAudio();
-                }
-            }, { once: true });
-            
-            document.addEventListener('click', () => {
-                if (!audioContext) {
-                    initAudio();
-                }
-            }, { once: true });
-        });
-
-        // Base64 изображения мячей (упрощенные SVG в base64)
         const ballSprites = {
-            default: `data:image/svg+xml;base64,${btoa(`
-                <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="20" cy="20" r="18" fill="#FF4500" stroke="#CC3300" stroke-width="2"/>
-                    <circle cx="15" cy="15" r="5" fill="#FF6B6B" opacity="0.7"/>
-                </svg>
-            `)}`,
-            blue: `data:image/svg+xml;base64,${btoa(`
-                <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="20" cy="20" r="18" fill="#4169E1" stroke="#0000CD" stroke-width="2"/>
-                    <circle cx="15" cy="15" r="5" fill="#6495ED" opacity="0.7"/>
-                </svg>
-            `)}`,
-            golden: `data:image/svg+xml;base64,${btoa(`
-                <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="20" cy="20" r="18" fill="#FFD700" stroke="#FFA500" stroke-width="2"/>
-                    <circle cx="15" cy="15" r="5" fill="#FFFF99" opacity="0.7"/>
-                </svg>
-            `)}`,
-            fire: `data:image/svg+xml;base64,${btoa(`
-                <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="20" cy="20" r="18" fill="#FF0000" stroke="#8B0000" stroke-width="2"/>
-                    <circle cx="15" cy="15" r="5" fill="#FF4500" opacity="0.7"/>
-                    <circle cx="25" cy="25" r="3" fill="#FFFF00" opacity="0.8"/>
-                </svg>
-            `)}`,
-            ice: `data:image/svg+xml;base64,${btoa(`
-                <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="20" cy="20" r="18" fill="#87CEEB" stroke="#4682B4" stroke-width="2"/>
-                    <circle cx="15" cy="15" r="5" fill="#E0F6FF" opacity="0.9"/>
-                    <circle cx="25" cy="25" r="3" fill="#FFFFFF" opacity="0.8"/>
-                </svg>
-            `)}`
+            default: `data:image/svg+xml;base64,${btoa(`<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="18" fill="#FF4500" stroke="#CC3300" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#FF6B6B" opacity="0.7"/></svg>`)}`,
+            blue: `data:image/svg+xml;base64,${btoa(`<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="18" fill="#4169E1" stroke="#0000CD" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#6495ED" opacity="0.7"/></svg>`)}`,
+            golden: `data:image/svg+xml;base64,${btoa(`<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="18" fill="#FFD700" stroke="#FFA500" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#FFFF99" opacity="0.7"/></svg>`)}`,
+            fire: `data:image/svg+xml;base64,${btoa(`<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="18" fill="#FF0000" stroke="#8B0000" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#FF4500" opacity="0.7"/><circle cx="25" cy="25" r="3" fill="#FFFF00" opacity="0.8"/></svg>`)}`,
+            ice: `data:image/svg+xml;base64,${btoa(`<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="18" fill="#87CEEB" stroke="#4682B4" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#E0F6FF" opacity="0.9"/><circle cx="25" cy="25" r="3" fill="#FFFFFF" opacity="0.8"/></svg>`)}`
         };
 
-        // Система скинов
         const skins = {
             default: { name: 'Красный', unlocked: true, sprite: 'default' },
             blue: { name: 'Синий', unlocked: false, sprite: 'blue' },
@@ -444,14 +379,12 @@
             ice: { name: 'Ледяной', unlocked: false, sprite: 'ice' }
         };
 
-        // Игровые переменные
         let canvas, ctx;
         let gameState = 'menu';
         let currentLevel = 1;
         let score = 0;
         let gameData = {};
 
-        // Игровые объекты
         let player = {
             x: 100,
             y: 300,
@@ -468,15 +401,12 @@
         let keys = {};
         let touchControls = { left: false, right: false, jump: false };
 
-        // Физические константы - УПРОЩЕННЫЕ
-        const GRAVITY = 0.4; // Уменьшена гравитация
-        const JUMP_FORCE = -14; // Увеличена сила прыжка
-        const MOVE_SPEED = 6; // Увеличена скорость движения
+        const GRAVITY = 0.4;
+        const JUMP_FORCE = -14;
+        const MOVE_SPEED = 6;
         const FRICTION = 0.85;
 
-        // Уровни
         const levels = [
-            // Уровень 1
             {
                 platforms: [
                     { x: 0, y: 500, width: 800, height: 100 },
@@ -490,7 +420,6 @@
                     { x: 450, y: 260, collected: false }
                 ]
             },
-            // Уровень 2
             {
                 platforms: [
                     { x: 0, y: 500, width: 200, height: 100 },
@@ -507,7 +436,6 @@
                     { x: 650, y: 260, collected: false }
                 ]
             },
-            // Уровень 3
             {
                 platforms: [
                     { x: 0, y: 500, width: 150, height: 100 },
@@ -527,9 +455,8 @@
             }
         ];
 
-        // Добавляем уровни с врагами (4-10) - УПРОЩЕННЫЕ
         for (let i = 4; i <= 10; i++) {
-            const levelDiff = i - 3; // 1-7 для уровней 4-10
+            const levelDiff = i - 3;
             levels.push({
                 platforms: [
                     { x: 0, y: 500, width: 300, height: 100 },
@@ -537,22 +464,19 @@
                     { x: 150, y: 400, width: 120, height: 20 },
                     { x: 350, y: 350, width: 120, height: 20 },
                     { x: 550, y: 300, width: 120, height: 20 },
-                    { x: 200, y: 250, width: 100, height: 20 } // Дополнительная платформа
+                    { x: 200, y: 250, width: 100, height: 20 }
                 ],
                 enemies: levelDiff <= 3 ? [
-                    // Уровни 4-6: только один враг
                     { x: 420, y: 470, width: 25, height: 25, vx: 0.8, type: 'patrol', minX: 400, maxX: 600 }
                 ] : levelDiff <= 5 ? [
-                    // Уровни 7-8: два врага, но медленнее
                     { x: 420, y: 470, width: 25, height: 25, vx: 0.6, type: 'patrol', minX: 400, maxX: 600 },
                     { x: 370, y: 320, width: 25, height: 25, vx: -0.6, type: 'patrol', minX: 350, maxX: 470 }
                 ] : [
-                    // Уровни 9-10: три врага, но очень медленные
                     { x: 420, y: 470, width: 25, height: 25, vx: 0.5, type: 'patrol', minX: 400, maxX: 600 },
                     { x: 370, y: 320, width: 25, height: 25, vx: -0.5, type: 'patrol', minX: 350, maxX: 470 },
                     { x: 570, y: 270, width: 25, height: 25, vx: 0.4, type: 'patrol', minX: 550, maxX: 670 }
                 ],
-                goal: { x: 230, y: 170, width: 40, height: 80 }, // Цель проще достичь
+                goal: { x: 230, y: 170, width: 40, height: 80 },
                 stars: [
                     { x: 180, y: 360, collected: false },
                     { x: 380, y: 310, collected: false },
@@ -561,7 +485,6 @@
             });
         }
 
-        // Инициализация
         function init() {
             canvas = document.getElementById('gameCanvas');
             ctx = canvas.getContext('2d');
@@ -571,8 +494,6 @@
             setupEventListeners();
             initSkinSelector();
             initLevelSelector();
-            
-            // Предзагрузка изображений
             preloadSprites();
         }
 
@@ -583,19 +504,19 @@
 
         function preloadSprites() {
             Object.keys(ballSprites).forEach(key => {
-                const img = new Image();
-                img.src = ballSprites[key];
-                ballSprites[key + '_img'] = img;
+                if (!key.endsWith('_img')) {
+                    const img = new Image();
+                    img.src = ballSprites[key];
+                    ballSprites[key + '_img'] = img;
+                }
             });
         }
 
         function setupEventListeners() {
-            // Touch controls
             const leftBtn = document.getElementById('leftBtn');
             const rightBtn = document.getElementById('rightBtn');
             const jumpBtn = document.getElementById('jumpBtn');
 
-            // Touch events
             leftBtn.addEventListener('touchstart', () => { touchControls.left = true; }, { passive: true });
             leftBtn.addEventListener('touchend', () => { touchControls.left = false; }, { passive: true });
             
@@ -605,7 +526,6 @@
             jumpBtn.addEventListener('touchstart', () => { touchControls.jump = true; }, { passive: true });
             jumpBtn.addEventListener('touchend', () => { touchControls.jump = false; }, { passive: true });
 
-            // Mouse events for desktop testing
             leftBtn.addEventListener('mousedown', () => { touchControls.left = true; });
             leftBtn.addEventListener('mouseup', () => { touchControls.left = false; });
             
@@ -615,7 +535,6 @@
             jumpBtn.addEventListener('mousedown', () => { touchControls.jump = true; });
             jumpBtn.addEventListener('mouseup', () => { touchControls.jump = false; });
 
-            // Keyboard for testing
             document.addEventListener('keydown', (e) => {
                 keys[e.key] = true;
                 e.preventDefault();
@@ -629,9 +548,7 @@
             window.addEventListener('resize', resizeCanvas);
         }
 
-        // Меню функции
         function showMainMenu() {
-            // Проверяем, завершена ли загрузка
             if (!gameLoaded) return;
             
             gameState = 'menu';
@@ -677,6 +594,7 @@
         function resumeGame() {
             gameState = 'playing';
             document.getElementById('pauseMenu').classList.add('hidden');
+            gameLoop();
         }
 
         function restartLevel() {
@@ -684,68 +602,36 @@
             document.getElementById('pauseMenu').classList.add('hidden');
             document.getElementById('gameOverScreen').classList.add('hidden');
             initLevel(currentLevel);
+            gameLoop();
         }
 
         function nextLevel() {
-            console.log('Next level clicked, current:', currentLevel); // Отладка
-            
             document.getElementById('levelCompleteScreen').classList.add('hidden');
             
             if (currentLevel < levels.length) {
                 currentLevel++;
-                console.log('Moving to level:', currentLevel); // Отладка
-                
-                // Сброс игрового состояния
                 gameState = 'playing';
-                
-                // Показываем UI обратно
                 document.getElementById('gameHud').classList.remove('hidden');
                 document.getElementById('touchControls').classList.remove('hidden');
-                
-                // Инициализируем новый уровень
                 initLevel(currentLevel);
-                
-                console.log('New level initialized:', currentLevel); // Отладка
+                gameLoop();
             } else {
-                // Все уровни пройдены
                 alert('Поздравляем! Вы прошли все уровни!');
                 showMainMenu();
             }
         }
 
-        // Система сохранений
         function loadGameData() {
-            try {
-                const saved = localStorage.getItem('redBall3Save');
-                if (saved) {
-                    gameData = JSON.parse(saved);
-                    // Разблокируем скины по прогрессу
-                    if (gameData.maxLevel >= 3) skins.blue.unlocked = true;
-                    if (gameData.maxLevel >= 5) skins.golden.unlocked = true;
-                    if (gameData.maxLevel >= 7) skins.fire.unlocked = true;
-                    if (gameData.maxLevel >= 10) skins.ice.unlocked = true;
-                    
-                    player.skin = gameData.selectedSkin || 'default';
-                } else {
-                    gameData = { maxLevel: 1, selectedSkin: 'default', highScore: 0 };
-                }
-            } catch (e) {
-                gameData = { maxLevel: 1, selectedSkin: 'default', highScore: 0 };
-            }
+            gameData = { maxLevel: 1, selectedSkin: 'default', highScore: 0 };
+            player.skin = gameData.selectedSkin || 'default';
         }
 
         function saveGameData() {
-            try {
-                gameData.maxLevel = Math.max(gameData.maxLevel, currentLevel);
-                gameData.selectedSkin = player.skin;
-                gameData.highScore = Math.max(gameData.highScore, score);
-                localStorage.setItem('redBall3Save', JSON.stringify(gameData));
-            } catch (e) {
-                console.log('Could not save game data');
-            }
+            gameData.maxLevel = Math.max(gameData.maxLevel, currentLevel);
+            gameData.selectedSkin = player.skin;
+            gameData.highScore = Math.max(gameData.highScore, score);
         }
 
-        // Скины
         function initSkinSelector() {
             const selector = document.getElementById('skinSelector');
             Object.keys(skins).forEach(key => {
@@ -779,7 +665,6 @@
             }
         }
 
-        // Выбор уровней
         function initLevelSelector() {
             const selector = document.getElementById('levelSelector');
             for (let i = 1; i <= levels.length; i++) {
@@ -812,18 +697,13 @@
             startGame();
         }
 
-        // Игровая логика
         function initLevel(levelNum) {
-            console.log('Initializing level:', levelNum); // Отладка
-            
             if (levelNum > levels.length) {
-                console.error('Level does not exist:', levelNum);
                 return;
             }
             
             const level = levels[levelNum - 1];
             
-            // Сброс позиции игрока
             player.x = 100;
             player.y = 300;
             player.vx = 0;
@@ -831,11 +711,8 @@
             player.onGround = false;
             player.rotation = 0;
             
-            // Сброс звезд
             level.stars.forEach(star => star.collected = false);
             
-            // Сброс врагов (если нужно восстановить удаленных)
-            // Пересоздаем врагов из изначального шаблона
             if (levelNum >= 4) {
                 const levelDiff = levelNum - 3;
                 level.enemies = levelDiff <= 3 ? [
@@ -850,15 +727,11 @@
                 ];
             }
             
-            // Обновление UI
             document.getElementById('levelDisplay').textContent = levelNum;
             document.getElementById('scoreDisplay').textContent = score;
             
-            // Сброс камеры
             camera.x = 0;
             camera.y = 0;
-            
-            console.log('Level initialized successfully:', levelNum);
         }
 
         function gameLoop() {
@@ -872,27 +745,15 @@
         function update() {
             const level = levels[currentLevel - 1];
             
-            // Управление
             handleInput();
-            
-            // Физика игрока
             updatePlayer();
-            
-            // Обновление врагов
             updateEnemies(level);
-            
-            // Проверка коллизий
             checkCollisions(level);
-            
-            // Камера
             updateCamera();
-            
-            // Проверка условий
             checkWinLose(level);
         }
 
         function handleInput() {
-            // Движение
             if (touchControls.left || keys['ArrowLeft'] || keys['a']) {
                 player.vx = -MOVE_SPEED;
                 player.rotation -= 0.2;
@@ -903,7 +764,6 @@
                 player.vx *= FRICTION;
             }
             
-            // Прыжок
             if ((touchControls.jump || keys['ArrowUp'] || keys['w'] || keys[' ']) && player.onGround) {
                 player.vy = JUMP_FORCE;
                 player.onGround = false;
@@ -911,13 +771,9 @@
         }
 
         function updatePlayer() {
-            // Гравитация
             player.vy += GRAVITY;
-            
-            // Движение
             player.x += player.vx;
             player.y += player.vy;
-            
             player.onGround = false;
         }
 
@@ -926,7 +782,6 @@
                 if (enemy.type === 'patrol') {
                     enemy.x += enemy.vx;
                     
-                    // Улучшенная ИИ с ограниченным патрулированием
                     if (enemy.maxX && enemy.minX) {
                         if (enemy.vx > 0 && enemy.x >= enemy.maxX) {
                             enemy.vx = -Math.abs(enemy.vx);
@@ -934,31 +789,23 @@
                         if (enemy.vx < 0 && enemy.x <= enemy.minX) {
                             enemy.vx = Math.abs(enemy.vx);
                         }
-                    } else {
-                        // Старая система для совместимости
-                        if (enemy.vx > 0 && enemy.x > 500) enemy.vx = -Math.abs(enemy.vx);
-                        if (enemy.vx < 0 && enemy.x < 300) enemy.vx = Math.abs(enemy.vx);
                     }
                 }
             });
         }
 
         function checkCollisions(level) {
-            // Коллизии с платформами
             level.platforms.forEach(platform => {
                 if (isColliding(player, platform)) {
-                    // Сверху
                     if (player.vy > 0 && player.y < platform.y) {
                         player.y = platform.y - player.height;
                         player.vy = 0;
                         player.onGround = true;
                     }
-                    // Снизу
                     else if (player.vy < 0 && player.y > platform.y) {
                         player.y = platform.y + platform.height;
                         player.vy = 0;
                     }
-                    // Слева/справа
                     else if (player.vx > 0 && player.x < platform.x) {
                         player.x = platform.x - player.width;
                         player.vx = 0;
@@ -970,24 +817,19 @@
                 }
             });
             
-            // Коллизии с врагами - добавляем возможность прыгать на врагов
             level.enemies.forEach((enemy, index) => {
                 if (isColliding(player, enemy)) {
-                    // Если игрок падает сверху на врага - уничтожить врага
                     if (player.vy > 0 && player.y < enemy.y - 5) {
-                        level.enemies.splice(index, 1); // Удаляем врага
-                        player.vy = JUMP_FORCE * 0.5; // Подпрыгиваем
-                        score += 200; // Бонус за уничтожение врага
+                        level.enemies.splice(index, 1);
+                        player.vy = JUMP_FORCE * 0.5;
+                        score += 200;
                         document.getElementById('scoreDisplay').textContent = score;
-                        playSound('collect');
                     } else {
-                        // Обычное столкновение - смерть
                         gameOver();
                     }
                 }
             });
             
-            // Коллизии со звездами
             level.stars.forEach(star => {
                 if (!star.collected && isColliding(player, { x: star.x, y: star.y, width: 20, height: 20 })) {
                     star.collected = true;
@@ -1005,23 +847,19 @@
         }
 
         function updateCamera() {
-            // Следование за игроком
             camera.x = player.x - canvas.width / 2;
             camera.y = player.y - canvas.height / 2;
             
-            // Ограничения камеры
             camera.x = Math.max(0, Math.min(camera.x, 800 - canvas.width));
             camera.y = Math.max(-200, Math.min(camera.y, 600 - canvas.height));
         }
 
         function checkWinLose(level) {
-            // Проверка достижения цели
             if (isColliding(player, level.goal) && gameState === 'playing') {
                 levelComplete();
                 return;
             }
             
-            // Проверка падения
             if (player.y > 700 && gameState === 'playing') {
                 gameOver();
                 return;
@@ -1029,7 +867,7 @@
         }
 
         function levelComplete() {
-            if (gameState !== 'playing') return; // Предотвращаем двойной вызов
+            if (gameState !== 'playing') return;
             
             gameState = 'complete';
             document.getElementById('gameHud').classList.add('hidden');
@@ -1037,7 +875,6 @@
             document.getElementById('levelScore').textContent = score;
             document.getElementById('levelCompleteScreen').classList.remove('hidden');
             
-            // Разблокировка скинов
             if (currentLevel >= 3 && !skins.blue.unlocked) {
                 skins.blue.unlocked = true;
             }
@@ -1052,29 +889,24 @@
             }
             
             saveGameData();
-            console.log('Level completed:', currentLevel); // Для отладки
         }
 
         function gameOver() {
-            if (gameState !== 'playing') return; // Предотвращаем двойной вызов
+            if (gameState !== 'playing') return;
             
             gameState = 'gameOver';
             document.getElementById('gameHud').classList.add('hidden');
             document.getElementById('touchControls').classList.add('hidden');
             document.getElementById('finalScore').textContent = score;
             document.getElementById('gameOverScreen').classList.remove('hidden');
-            
-            playSound('gameOver');
         }
 
         function render() {
             const level = levels[currentLevel - 1];
             
-            // Очистка канваса
             ctx.fillStyle = '#87CEEB';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
-            // Градиент фона
             const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
             gradient.addColorStop(0, '#87CEEB');
             gradient.addColorStop(0.7, '#98FB98');
@@ -1082,34 +914,28 @@
             ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
-            // Сохранение контекста для камеры
             ctx.save();
             ctx.translate(-camera.x, -camera.y);
             
-            // Рендер платформ
             ctx.fillStyle = '#8B4513';
             level.platforms.forEach(platform => {
                 ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
                 
-                // Трава на верхних платформах
                 ctx.fillStyle = '#228B22';
                 ctx.fillRect(platform.x, platform.y - 5, platform.width, 5);
                 ctx.fillStyle = '#8B4513';
             });
             
-            // Рендер звезд
             level.stars.forEach(star => {
                 if (!star.collected) {
                     ctx.fillStyle = '#FFD700';
                     ctx.strokeStyle = '#FFA500';
                     ctx.lineWidth = 2;
                     
-                    // Рисуем звезду
                     drawStar(ctx, star.x + 10, star.y + 10, 5, 10, 5);
                 }
             });
             
-            // Рендер врагов
             ctx.fillStyle = '#000000';
             ctx.strokeStyle = '#333333';
             ctx.lineWidth = 2;
@@ -1117,36 +943,30 @@
                 ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
                 ctx.strokeRect(enemy.x, enemy.y, enemy.width, enemy.height);
                 
-                // Глаза врага
                 ctx.fillStyle = '#FF0000';
                 ctx.fillRect(enemy.x + 5, enemy.y + 5, 5, 5);
-                ctx.fillRect(enemy.x + 20, enemy.y + 5, 5, 5);
+                ctx.fillRect(enemy.x + 15, enemy.y + 5, 5, 5);
                 ctx.fillStyle = '#000000';
             });
             
-            // Рендер цели
             ctx.fillStyle = '#00FF00';
             ctx.strokeStyle = '#008000';
             ctx.lineWidth = 3;
             ctx.fillRect(level.goal.x, level.goal.y, level.goal.width, level.goal.height);
             ctx.strokeRect(level.goal.x, level.goal.y, level.goal.width, level.goal.height);
             
-            // Флаг на цели
             ctx.fillStyle = '#FFFF00';
             ctx.fillRect(level.goal.x + 10, level.goal.y - 20, 20, 15);
             ctx.strokeRect(level.goal.x + 10, level.goal.y - 20, 20, 15);
             
-            // Рендер игрока
             ctx.save();
             ctx.translate(player.x + player.width/2, player.y + player.height/2);
             ctx.rotate(player.rotation);
             
-            // Используем изображение скина
             const skinSprite = ballSprites[skins[player.skin].sprite + '_img'];
             if (skinSprite && skinSprite.complete) {
                 ctx.drawImage(skinSprite, -player.width/2, -player.height/2, player.width, player.height);
             } else {
-                // Fallback если изображение не загружено
                 ctx.fillStyle = '#FF4500';
                 ctx.beginPath();
                 ctx.arc(0, 0, player.width/2, 0, Math.PI * 2);
@@ -1154,12 +974,7 @@
             }
             
             ctx.restore();
-            
-            // Восстановление контекста камеры
             ctx.restore();
-            
-            // UI элементы (не затрагиваются камерой)
-            renderUI();
         }
 
         function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
@@ -1189,110 +1004,19 @@
             ctx.stroke();
         }
 
-        function renderUI() {
-            // Минимальные частицы для эффекта
-            if (Math.random() < 0.1) {
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-                ctx.beginPath();
-                ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 2, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(showMainMenuAfterLoading, 3000);
+            init();
+        });
 
-        // Звуковая система (Web Audio API)
-        let audioContext;
-        const sounds = {};
-
-        function initAudio() {
-            try {
-                audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                createSounds();
-            } catch (e) {
-                console.log('Audio not supported');
-            }
-        }
-
-        function createSounds() {
-            // Создаем простые звуки программно
-            sounds.jump = createTone(220, 0.1);
-            sounds.collect = createTone(440, 0.15);
-            sounds.complete = createTone(660, 0.3);
-            sounds.gameOver = createTone(110, 0.5);
-        }
-
-        function createTone(frequency, duration) {
-            return () => {
-                if (!audioContext) return;
-                
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                
-                oscillator.frequency.value = frequency;
-                oscillator.type = 'sine';
-                
-                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
-                
-                oscillator.start(audioContext.currentTime);
-                oscillator.stop(audioContext.currentTime + duration);
-            };
-        }
-
-        function playSound(soundName) {
-            if (sounds[soundName]) {
-                sounds[soundName]();
-            }
-        }
-
-        // Модификация функций для добавления звуков
-        const originalHandleInput = handleInput;
-        handleInput = function() {
-            const wasOnGround = player.onGround;
-            originalHandleInput();
-            
-            // Звук прыжка
-            if (!wasOnGround && player.vy < 0) {
-                playSound('jump');
-            }
-        };
-
-        const originalCheckCollisions = checkCollisions;
-        checkCollisions = function(level) {
-            const oldScore = score;
-            originalCheckCollisions(level);
-            
-            // Звук сбора звезды
-            if (score > oldScore) {
-                playSound('collect');
-            }
-        };
-
-        const originalLevelComplete = levelComplete;
-        levelComplete = function() {
-            playSound('complete');
-            originalLevelComplete();
-        };
-
-        const originalGameOver = gameOver;
-        gameOver = function() {
-            playSound('gameOver');
-            originalGameOver();
-        };
-
-        // Предотвращение скролла на мобильных устройствах
         document.addEventListener('touchmove', (e) => {
             e.preventDefault();
         }, { passive: false });
 
-        // Обработка изменения ориентации
         window.addEventListener('orientationchange', () => {
             setTimeout(resizeCanvas, 100);
         });
 
-        // Обработка потери фокуса
         window.addEventListener('blur', () => {
             if (gameState === 'playing') {
                 pauseGame();
@@ -1300,6 +1024,4 @@
         });
     </script>
 </body>
-
 </html>
-
